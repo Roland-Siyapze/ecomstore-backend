@@ -1,0 +1,1671 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flash Shop — Bulk Product Upload</title>
+  <style>
+    :root {
+      --navy: #0A1174;
+      --navy-light: #1a24a8;
+      --orange: #FF9900;
+      --orange-light: #ffb347;
+      --bg: #f0f2f5;
+      --surface: #ffffff;
+      --surface2: #f7f8fa;
+      --border: #e2e5eb;
+      --border-focus: #0A1174;
+      --text: #1a1d2e;
+      --text-muted: #6b7280;
+      --text-hint: #9ca3af;
+      --success-bg: #ecfdf5;
+      --success-border: #6ee7b7;
+      --success-text: #065f46;
+      --error-bg: #fef2f2;
+      --error-border: #fca5a5;
+      --error-text: #991b1b;
+      --warn-bg: #fffbeb;
+      --warn-text: #92400e;
+      --radius: 8px;
+      --radius-lg: 12px;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
+      --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07), 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* ── Top bar ── */
+    .topbar {
+      background: var(--navy);
+      padding: 0 2rem;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(10, 17, 116, 0.3);
+    }
+
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #fff;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+    }
+
+    .topbar-brand .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--orange);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .topbar-link {
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 13px;
+      text-decoration: none;
+      padding: 4px 10px;
+      border-radius: 6px;
+      transition: background 0.15s;
+    }
+
+    .topbar-link:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+    }
+
+    /* ── Layout ── */
+    .layout {
+      display: flex;
+      min-height: calc(100vh - 56px);
+    }
+
+    .sidebar {
+      width: 220px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 1.5rem 0;
+      position: sticky;
+      top: 56px;
+      height: calc(100vh - 56px);
+      overflow-y: auto;
+    }
+
+    .sidebar-label {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-hint);
+      padding: 0 1.25rem;
+      margin-bottom: 6px;
+      margin-top: 16px;
+    }
+
+    .sidebar-label:first-child {
+      margin-top: 0;
+    }
+
+    .sidebar-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 1.25rem;
+      font-size: 13px;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-left: 3px solid transparent;
+      transition: all 0.12s;
+      text-decoration: none;
+    }
+
+    .sidebar-item:hover {
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    .sidebar-item.active {
+      color: var(--navy);
+      background: #eef0ff;
+      border-left-color: var(--navy);
+      font-weight: 500;
+    }
+
+    .sidebar-item svg {
+      opacity: 0.6;
+      flex-shrink: 0;
+    }
+
+    .sidebar-item.active svg {
+      opacity: 1;
+    }
+
+    /* ── Main ── */
+    .main {
+      flex: 1;
+      padding: 2rem;
+      max-width: 1100px;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 1.75rem;
+      gap: 1rem;
+    }
+
+    .page-title {
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    .page-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* ── Tabs ── */
+    .tabs {
+      display: flex;
+      gap: 0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.5rem;
+    }
+
+    .tab-btn {
+      padding: 10px 18px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      color: var(--navy);
+      border-bottom-color: var(--navy);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      margin-bottom: 1rem;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 14px 1.25rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .product-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--navy);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .card-body {
+      padding: 1.25rem;
+    }
+
+    /* ── Form elements ── */
+    .field-group {
+      margin-bottom: 1rem;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .field-label .req {
+      color: var(--orange);
+      margin-left: 2px;
+    }
+
+    input[type=text],
+    input[type=number],
+    input[type=password],
+    input[type=url],
+    select,
+    textarea {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 13px;
+      color: var(--text);
+      background: var(--surface);
+      transition: border-color 0.15s, box-shadow 0.15s;
+      outline: none;
+      font-family: inherit;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(10, 17, 116, 0.1);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 72px;
+    }
+
+    select {
+      cursor: pointer;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      gap: 12px;
+    }
+
+    .col-span-2 {
+      grid-column: span 2;
+    }
+
+    .col-span-3 {
+      grid-column: span 3;
+    }
+
+    /* ── Variants ── */
+    .variants-section {
+      margin-top: 1.25rem;
+    }
+
+    .section-divider {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-hint);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .variant-row {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 8px;
+      position: relative;
+    }
+
+    .variant-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .variant-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.12s;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+
+    .btn-primary:hover {
+      background: var(--navy-light);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-orange {
+      background: var(--orange);
+      color: #fff;
+      border-color: var(--orange);
+    }
+
+    .btn-orange:hover {
+      background: var(--orange-light);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      border-color: var(--border);
+    }
+
+    .btn-ghost:hover {
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .btn-danger-ghost {
+      background: transparent;
+      color: var(--error-text);
+      border: none;
+      padding: 4px 8px;
+      font-size: 18px;
+      line-height: 1;
+      opacity: 0.5;
+    }
+
+    .btn-danger-ghost:hover {
+      opacity: 1;
+      background: var(--error-bg);
+      border-radius: 6px;
+    }
+
+    .btn-add-variant {
+      width: 100%;
+      background: transparent;
+      color: var(--navy);
+      border: 1px dashed var(--navy);
+      padding: 7px;
+      border-radius: var(--radius);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      margin-top: 4px;
+      transition: all 0.12s;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .btn-add-variant:hover {
+      background: #eef0ff;
+    }
+
+    .btn-add-product {
+      width: 100%;
+      background: transparent;
+      color: var(--text-muted);
+      border: 1.5px dashed var(--border);
+      padding: 14px;
+      border-radius: var(--radius-lg);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      margin-bottom: 1.5rem;
+      transition: all 0.12s;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-add-product:hover {
+      border-color: var(--navy);
+      color: var(--navy);
+      background: #eef0ff;
+    }
+
+    /* ── Toolbar ── */
+    .toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow);
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .product-count-badge {
+      background: var(--navy);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 20px;
+      margin-left: 4px;
+    }
+
+    /* ── Progress & Log ── */
+    .progress-wrap {
+      margin-top: 1rem;
+    }
+
+    .progress-track {
+      height: 6px;
+      background: var(--border);
+      border-radius: 3px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--navy), var(--orange));
+      border-radius: 3px;
+      transition: width 0.4s ease;
+    }
+
+    .progress-label {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .log-box {
+      background: #0d0f1a;
+      border-radius: var(--radius-lg);
+      padding: 1rem 1.25rem;
+      font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+      font-size: 12px;
+      line-height: 1.7;
+      max-height: 320px;
+      overflow-y: auto;
+      color: #c9d1d9;
+      margin-top: 1rem;
+      border: 1px solid #1e2233;
+    }
+
+    .log-ok {
+      color: #56d364;
+    }
+
+    .log-err {
+      color: #f85149;
+    }
+
+    .log-info {
+      color: #58a6ff;
+    }
+
+    .log-warn {
+      color: #e3b341;
+    }
+
+    .log-time {
+      color: #484f58;
+      margin-right: 8px;
+    }
+
+    /* ── Status badges ── */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .badge-success {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid var(--success-border);
+    }
+
+    .badge-error {
+      background: var(--error-bg);
+      color: var(--error-text);
+      border: 1px solid var(--error-border);
+    }
+
+    .badge-warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid #fcd34d;
+    }
+
+    /* ── Config tab ── */
+    .config-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 1rem;
+      box-shadow: var(--shadow);
+    }
+
+    .config-card-header {
+      padding: 12px 1.25rem;
+      background: var(--surface2);
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .config-card-body {
+      padding: 1.25rem;
+    }
+
+    .hint-box {
+      background: var(--warn-bg);
+      border: 1px solid #fcd34d;
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      font-size: 12px;
+      color: var(--warn-text);
+      margin-top: 10px;
+      line-height: 1.6;
+    }
+
+    .hint-box code {
+      background: rgba(0, 0, 0, 0.07);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-family: monospace;
+    }
+
+    .graphiql-box {
+      background: #0d0f1a;
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      font-family: monospace;
+      font-size: 12px;
+      color: #58a6ff;
+      margin: 8px 0;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      border: 1px solid #1e2233;
+    }
+
+    .ref-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .ref-table th {
+      background: var(--surface2);
+      padding: 8px 12px;
+      text-align: left;
+      font-weight: 600;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .ref-table td {
+      padding: 7px 12px;
+      border: 1px solid var(--border);
+      color: var(--text);
+      vertical-align: top;
+    }
+
+    .ref-table tr:hover td {
+      background: var(--surface2);
+    }
+
+    .mono {
+      font-family: monospace;
+      font-size: 11px;
+      color: var(--navy);
+    }
+
+    /* ── CSV import ── */
+    .drop-zone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-lg);
+      padding: 2.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .drop-zone:hover,
+    .drop-zone.drag-over {
+      border-color: var(--navy);
+      background: #eef0ff;
+    }
+
+    .drop-icon {
+      font-size: 36px;
+      margin-bottom: 10px;
+    }
+
+    .drop-title {
+      font-size: 15px;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .drop-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* ── Summary stats ── */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-val {
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* ── Icons (inline SVG) ── */
+    .icon {
+      width: 16px;
+      height: 16px;
+      display: inline-block;
+      vertical-align: -3px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 900px) {
+      .sidebar {
+        display: none;
+      }
+
+      .main {
+        padding: 1rem;
+      }
+
+      .grid-3,
+      .grid-4 {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .stats-bar {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+
+      .grid-2,
+      .grid-3,
+      .grid-4 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Top bar -->
+  <div class="topbar">
+    <div class="topbar-brand">
+      <div class="dot"></div>
+      Flash Shop
+      <span style="opacity:0.4;font-weight:400;font-size:13px">/ Admin</span>
+    </div>
+    <div class="topbar-actions">
+      <a href="http://localhost:9000" target="_blank" class="topbar-link">
+        <svg class="icon" style="margin-right:4px">
+          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+          <polyline points="15 3 21 3 21 9" />
+          <line x1="10" y1="14" x2="21" y2="3" />
+        </svg>
+        Saleor Dashboard
+      </a>
+      <a href="http://localhost:9000/graphql/" target="_blank" class="topbar-link">GraphiQL</a>
+    </div>
+  </div>
+
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-label">Catalogue</div>
+      <a class="sidebar-item active" href="#">
+        <svg class="icon">
+          <rect x="2" y="3" width="20" height="14" rx="2" />
+          <line x1="8" y1="21" x2="16" y2="21" />
+          <line x1="12" y1="17" x2="12" y2="21" />
+        </svg>
+        Bulk upload
+      </a>
+      <a class="sidebar-item" href="http://localhost:9000/products/" target="_blank">
+        <svg class="icon">
+          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <path d="M16 10a4 4 0 0 1-8 0" />
+        </svg>
+        Products
+      </a>
+      <a class="sidebar-item" href="http://localhost:9000/categories/" target="_blank">
+        <svg class="icon">
+          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+        </svg>
+        Categories
+      </a>
+      <div class="sidebar-label">Tools</div>
+      <a class="sidebar-item" href="#" onclick="switchTab('csv')">
+        <svg class="icon">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <polyline points="14 2 14 8 20 8" />
+        </svg>
+        CSV import
+      </a>
+      <a class="sidebar-item" href="#" onclick="switchTab('config')">
+        <svg class="icon">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14" />
+        </svg>
+        Configuration
+      </a>
+      <a class="sidebar-item" href="#" onclick="switchTab('ref')">
+        <svg class="icon">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" y1="8" x2="12" y2="12" />
+          <line x1="12" y1="16" x2="12.01" y2="16" />
+        </svg>
+        Reference IDs
+      </a>
+    </aside>
+
+    <!-- Main content -->
+    <main class="main">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Bulk product upload</div>
+          <div class="page-subtitle">Create multiple products at once via the Saleor <code>productBulkCreate</code> API
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('form')">Form editor</button>
+        <button class="tab-btn" onclick="switchTab('csv')">CSV import</button>
+        <button class="tab-btn" onclick="switchTab('config')">Configuration</button>
+        <button class="tab-btn" onclick="switchTab('ref')">Reference IDs</button>
+      </div>
+
+      <!-- FORM TAB -->
+      <div id="tab-form" class="tab-panel active">
+        <div class="stats-bar" id="stats-bar">
+          <div class="stat-card">
+            <div class="stat-val" id="stat-products">0</div>
+            <div class="stat-label">Products</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" id="stat-variants">0</div>
+            <div class="stat-label">Variants</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" id="stat-categories">0</div>
+            <div class="stat-label">Categories used</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" id="stat-ready">0</div>
+            <div class="stat-label">Ready to send</div>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <button class="btn btn-orange" onclick="runBulkCreate()" id="run-btn">
+              <svg class="icon">
+                <polygon points="5 3 19 12 5 21 5 3" />
+              </svg>
+              Run bulk create
+            </button>
+            <button class="btn btn-ghost" onclick="loadSampleData()">Load sample</button>
+            <button class="btn btn-ghost" onclick="clearAll()">Clear all</button>
+            <span id="run-badge"></span>
+          </div>
+          <div class="toolbar-right">
+            <span style="font-size:12px;color:var(--text-muted)">Products <span class="product-count-badge"
+                id="count-badge">0</span></span>
+          </div>
+        </div>
+
+        <div id="products-container"></div>
+
+        <button class="btn-add-product" onclick="addProduct()">
+          <svg class="icon">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          Add product
+        </button>
+
+        <div id="progress-section" style="display:none">
+          <div class="progress-wrap">
+            <div class="progress-track">
+              <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+            </div>
+            <div class="progress-label" id="progress-label">Preparing…</div>
+          </div>
+        </div>
+        <div id="log-box" class="log-box" style="display:none"></div>
+      </div>
+
+      <!-- CSV TAB -->
+      <div id="tab-csv" class="tab-panel">
+        <div class="config-card">
+          <div class="config-card-header">
+            <svg class="icon">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+            </svg>
+            CSV file import
+          </div>
+          <div class="config-card-body">
+            <p style="font-size:13px;color:var(--text-muted);margin-bottom:1rem">Upload a CSV to auto-populate the form
+              editor. One row per variant — products with the same name are grouped.</p>
+            <div
+              style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;font-size:12px;margin-bottom:1rem">
+              <strong>Expected columns:</strong><br />
+              <code>name, description, category_id, product_type_id, image_url, variant_name, sku, price, stock</code>
+            </div>
+            <div style="margin-bottom:1rem">
+              <button class="btn btn-ghost" onclick="downloadCSVTemplate()">
+                <svg class="icon">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                Download template
+              </button>
+            </div>
+            <div class="drop-zone" id="drop-zone" onclick="document.getElementById('csv-file').click()"
+              ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)">
+              <div class="drop-icon">📄</div>
+              <div class="drop-title">Drop your CSV here or click to browse</div>
+              <div class="drop-hint">Comma-separated, UTF-8 encoding</div>
+            </div>
+            <input type="file" id="csv-file" accept=".csv" style="display:none" onchange="handleCSVFile(this)" />
+            <div id="csv-preview" style="margin-top:1rem"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONFIG TAB -->
+      <div id="tab-config" class="tab-panel">
+        <div class="config-card">
+          <div class="config-card-header">
+            <svg class="icon">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+            Saleor API connection
+          </div>
+          <div class="config-card-body">
+            <div class="grid-2" style="margin-bottom:1rem">
+              <div class="field-group">
+                <label class="field-label">GraphQL endpoint</label>
+                <input type="url" id="cfg-endpoint" value="http://localhost:8000/graphql/" />
+              </div>
+              <div class="field-group">
+                <label class="field-label">Auth token <span class="req">*</span></label>
+                <input type="password" id="cfg-token" placeholder="Staff user token with MANAGE_PRODUCTS" />
+              </div>
+            </div>
+            <div class="hint-box">
+              <strong>How to get your auth token:</strong><br />
+              1. Open <code>http://localhost:9000</code> and log in as a staff user<br />
+              2. Go to <strong>Settings → Staff members</strong> → click your account<br />
+              3. Scroll to <strong>Account security</strong> → <strong>Tokens</strong> → <strong>Create
+                token</strong><br />
+              4. Copy the token and paste it above. The user needs the <code>MANAGE_PRODUCTS</code> permission.
+            </div>
+            <div style="margin-top:1.25rem">
+              <button class="btn btn-primary" onclick="testConnection()">
+                <svg class="icon">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                  <polyline points="22 4 12 14.01 9 11.01" />
+                </svg>
+                Test connection
+              </button>
+              <span id="conn-result" style="margin-left:10px;font-size:13px"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="config-card">
+          <div class="config-card-header">
+            <svg class="icon">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+            Channel & warehouse defaults
+          </div>
+          <div class="config-card-body">
+            <div class="grid-2">
+              <div class="field-group">
+                <label class="field-label">Default channel ID</label>
+                <input type="text" id="cfg-channel" value="Q2hhbm5lbDox" placeholder="Base64 channel ID" />
+              </div>
+              <div class="field-group">
+                <label class="field-label">Default warehouse ID</label>
+                <input type="text" id="cfg-warehouse" placeholder="Base64 warehouse ID" />
+              </div>
+            </div>
+            <div class="hint-box" style="margin-top:0">
+              Run in GraphiQL to find IDs:<br />
+              <code>{ channels { id name } }</code><br />
+              <code>{ warehouses(first:10) { edges { node { id name } } } }</code>
+            </div>
+          </div>
+        </div>
+
+        <div class="config-card">
+          <div class="config-card-header">
+            <svg class="icon">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+              <polyline points="22,6 12,13 2,6" />
+            </svg>
+            Error policy
+          </div>
+          <div class="config-card-body">
+            <div class="field-group">
+              <label class="field-label">Error policy</label>
+              <select id="cfg-error-policy">
+                <option value="REJECT_FAILED_ROWS" selected>REJECT_FAILED_ROWS — skip bad rows, create the rest</option>
+                <option value="REJECT_EVERYTHING">REJECT_EVERYTHING — abort all if any error</option>
+                <option value="IGNORE_FAILED_ROWS">IGNORE_FAILED_ROWS — create whatever works, ignore errors silently
+                </option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- REFERENCE IDs TAB -->
+      <div id="tab-ref" class="tab-panel">
+        <div class="config-card">
+          <div class="config-card-header">Categories (from your Saleor instance)</div>
+          <div class="config-card-body" style="padding:0">
+            <table class="ref-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Parent</th>
+                  <th>ID</th>
+                </tr>
+              </thead>
+              <tbody id="cat-ref-body"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="config-card" style="margin-top:1rem">
+          <div class="config-card-header">Product types (from your Saleor instance)</div>
+          <div class="config-card-body" style="padding:0">
+            <table class="ref-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>ID</th>
+                </tr>
+              </thead>
+              <tbody id="pt-ref-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    /* ──────────────── Data ──────────────── */
+    const CATEGORIES = [
+      { id: "Q2F0ZWdvcnk6NTc=", name: "Montres & Bijoux", parent: null },
+      { id: "Q2F0ZWdvcnk6NTg=", name: "Parfums & Mode", parent: null },
+      { id: "Q2F0ZWdvcnk6NTk=", name: "Déco & Literie", parent: null },
+      { id: "Q2F0ZWdvcnk6NjA=", name: "Santé & Beauté", parent: null },
+      { id: "Q2F0ZWdvcnk6NjE=", name: "Téléphones & Tablettes", parent: null },
+      { id: "Q2F0ZWdvcnk6NjI=", name: "Électronique", parent: null },
+      { id: "Q2F0ZWdvcnk6NjM=", name: "Électroménager", parent: null },
+      { id: "Q2F0ZWdvcnk6NjQ=", name: "Montres", parent: "Montres & Bijoux" },
+      { id: "Q2F0ZWdvcnk6NjU=", name: "Montres Homme", parent: "Montres" },
+      { id: "Q2F0ZWdvcnk6NjY=", name: "Montres Femme", parent: "Montres" },
+      { id: "Q2F0ZWdvcnk6Njc=", name: "Montres Couple", parent: "Montres" },
+      { id: "Q2F0ZWdvcnk6Njg=", name: "Montres Enfant", parent: "Montres" },
+      { id: "Q2F0ZWdvcnk6Njk=", name: "Bijoux", parent: "Montres & Bijoux" },
+      { id: "Q2F0ZWdvcnk6NzA=", name: "Bijoux Femme", parent: "Bijoux" },
+      { id: "Q2F0ZWdvcnk6NzE=", name: "Bijoux Homme", parent: "Bijoux" },
+      { id: "Q2F0ZWdvcnk6NzI=", name: "Bijoux Enfant", parent: "Bijoux" },
+      { id: "Q2F0ZWdvcnk6NzM=", name: "Bijoux Personnalisés", parent: "Bijoux" },
+    ];
+
+    const PRODUCT_TYPES = [
+      { id: "UHJvZHVjdFR5cGU6MzY=", name: "Appliance" },
+      { id: "UHJvZHVjdFR5cGU6MzQ=", name: "Audio Device" },
+      { id: "UHJvZHVjdFR5cGU6Mjk=", name: "Beauty Product" },
+      { id: "UHJvZHVjdFR5cGU6MzA=", name: "Bedding" },
+      { id: "UHJvZHVjdFR5cGU6MzE=", name: "Decoration" },
+      { id: "UHJvZHVjdFR5cGU6Mjg=", name: "Fashion Accessory" },
+      { id: "UHJvZHVjdFR5cGU6Mjc=", name: "Jewelry" },
+      { id: "UHJvZHVjdFR5cGU6Mjc=", name: "Perfume" },
+      { id: "UHJvZHVjdFR5cGU6MzI=", name: "Smartphone" },
+      { id: "UHJvZHVjdFR5cGU6MzM=", name: "Tablet" },
+      { id: "UHJvZHVjdFR5cGU6MzU=", name: "Television" },
+      { id: "UHJvZHVjdFR5cGU6MjU=", name: "Watch" },
+    ];
+
+    /* ──────────────── State ──────────────── */
+    let products = [];
+    let pidSeq = 0, vidSeq = 0;
+
+    /* ──────────────── Helpers ──────────────── */
+    function esc(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+    function ts() {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`;
+    }
+    function log(msg, cls = '') {
+      const box = document.getElementById('log-box');
+      box.style.display = 'block';
+      box.innerHTML += `<span class="log-time">${ts()}</span><span class="${cls ? 'log-' + cls : ''}">${msg}</span>\n`;
+      box.scrollTop = box.scrollHeight;
+    }
+    function setProgress(pct, label) {
+      document.getElementById('progress-section').style.display = 'block';
+      document.getElementById('progress-fill').style.width = pct + '%';
+      document.getElementById('progress-label').textContent = label || '';
+    }
+
+    /* ──────────────── Dropdown builders ──────────────── */
+    function catOptions(selected) {
+      return CATEGORIES.map(c => {
+        const prefix = c.parent ? '&nbsp;&nbsp;&nbsp;↳ ' : '';
+        return `<option value="${c.id}" ${selected === c.id ? 'selected' : ''}>${prefix}${c.name}</option>`;
+      }).join('');
+    }
+    function ptOptions(selected) {
+      return PRODUCT_TYPES.map(p =>
+        `<option value="${p.id}" ${selected === p.id ? 'selected' : ''}>${p.name}</option>`
+      ).join('');
+    }
+
+    /* ──────────────── Products ──────────────── */
+    function addProduct(data) {
+      const pid = pidSeq++;
+      products.push({
+        pid,
+        name: data?.name || '',
+        description: data?.description || '',
+        category: data?.category || CATEGORIES[0].id,
+        productType: data?.productType || PRODUCT_TYPES[0].id,
+        imageUrl: data?.imageUrl || '',
+        variants: (data?.variants || []).map(v => ({ ...v, vid: vidSeq++ }))
+      });
+      if (!products[products.length - 1].variants.length) {
+        products[products.length - 1].variants.push({ vid: vidSeq++, name: '', sku: '', price: '', stock: '0' });
+      }
+      renderAll();
+    }
+
+    function removeProduct(pid) {
+      products = products.filter(p => p.pid !== pid);
+      renderAll();
+    }
+
+    function addVariant(pid) {
+      syncFromDOM();
+      const p = products.find(x => x.pid === pid);
+      if (p) { p.variants.push({ vid: vidSeq++, name: '', sku: '', price: '', stock: '0' }); renderAll(); }
+    }
+
+    function removeVariant(pid, vid) {
+      const p = products.find(x => x.pid === pid);
+      if (p && p.variants.length > 1) {
+        p.variants = p.variants.filter(v => v.vid !== vid);
+        renderAll();
+      }
+    }
+
+    function syncFromDOM() {
+      products.forEach(p => {
+        const g = id => { const el = document.getElementById(id); return el ? el.value : ''; };
+        p.name = g(`n-${p.pid}`);
+        p.description = g(`d-${p.pid}`);
+        p.category = g(`c-${p.pid}`);
+        p.productType = g(`t-${p.pid}`);
+        p.imageUrl = g(`i-${p.pid}`);
+        p.variants.forEach(v => {
+          v.name = g(`vn-${v.vid}`);
+          v.sku = g(`vs-${v.vid}`);
+          v.price = g(`vp-${v.vid}`);
+          v.stock = g(`vq-${v.vid}`);
+        });
+      });
+    }
+
+    /* ──────────────── Render ──────────────── */
+    function renderAll() {
+      const container = document.getElementById('products-container');
+      container.innerHTML = products.map((p, i) => `
+    <div class="card" id="card-${p.pid}">
+      <div class="card-header">
+        <div class="card-header-left">
+          <span class="product-num">${i + 1}</span>
+          <span class="card-title" id="title-${p.pid}">${esc(p.name) || '<span style="color:var(--text-hint)">Untitled product</span>'}</span>
+        </div>
+        <button class="btn-danger-ghost" onclick="removeProduct(${p.pid})" title="Remove product">×</button>
+      </div>
+      <div class="card-body">
+        <div class="grid-2">
+          <div class="field-group col-span-2">
+            <label class="field-label">Product name <span class="req">*</span></label>
+            <input type="text" id="n-${p.pid}" value="${esc(p.name)}" placeholder="e.g. Samsung Galaxy A54 5G" oninput="liveTitle(${p.pid},this.value)"/>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:-4px">
+          <div class="field-group">
+            <label class="field-label">Category <span class="req">*</span></label>
+            <select id="c-${p.pid}">${catOptions(p.category)}</select>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Product type <span class="req">*</span></label>
+            <select id="t-${p.pid}">${ptOptions(p.productType)}</select>
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Image URL</label>
+          <input type="url" id="i-${p.pid}" value="${esc(p.imageUrl)}" placeholder="https://example.com/image.jpg"/>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Description</label>
+          <textarea id="d-${p.pid}" placeholder="Product description…">${esc(p.description)}</textarea>
+        </div>
+
+        <div class="variants-section">
+          <div class="section-divider">Variants</div>
+          ${p.variants.map((v, vi) => `
+            <div class="variant-row" id="vrow-${v.vid}">
+              <div class="variant-header">
+                <span class="variant-label">Variant ${vi + 1}</span>
+                ${p.variants.length > 1 ? `<button class="btn-danger-ghost" style="font-size:16px;padding:2px 6px" onclick="removeVariant(${p.pid},${v.vid})" title="Remove variant">×</button>` : ''}
+              </div>
+              <div class="grid-4">
+                <div class="field-group">
+                  <label class="field-label">Variant name</label>
+                  <input type="text" id="vn-${v.vid}" value="${esc(v.name)}" placeholder="e.g. 128GB / Noir"/>
+                </div>
+                <div class="field-group">
+                  <label class="field-label">SKU</label>
+                  <input type="text" id="vs-${v.vid}" value="${esc(v.sku)}" placeholder="PROD-001"/>
+                </div>
+                <div class="field-group">
+                  <label class="field-label">Price (FCFA) <span class="req">*</span></label>
+                  <input type="number" id="vp-${v.vid}" value="${esc(v.price)}" placeholder="25000" min="0"/>
+                </div>
+                <div class="field-group">
+                  <label class="field-label">Stock qty</label>
+                  <input type="number" id="vq-${v.vid}" value="${esc(v.stock)}" placeholder="0" min="0"/>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+          <button class="btn-add-variant" onclick="addVariant(${p.pid})">+ Add variant</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+      updateStats();
+    }
+
+    function liveTitle(pid, val) {
+      const el = document.getElementById(`title-${pid}`);
+      if (el) el.innerHTML = val ? esc(val) : '<span style="color:var(--text-hint)">Untitled product</span>';
+      const p = products.find(x => x.pid === pid);
+      if (p) p.name = val;
+    }
+
+    function updateStats() {
+      const total = products.length;
+      const totalVariants = products.reduce((a, p) => a + p.variants.length, 0);
+      const usedCats = new Set(products.map(p => p.category)).size;
+      const ready = products.filter(p => p.name && p.variants.some(v => v.price)).length;
+      document.getElementById('stat-products').textContent = total;
+      document.getElementById('stat-variants').textContent = totalVariants;
+      document.getElementById('stat-categories').textContent = usedCats;
+      document.getElementById('stat-ready').textContent = ready;
+      document.getElementById('count-badge').textContent = total;
+    }
+
+    /* ──────────────── API ──────────────── */
+    async function saleorFetch(query, variables) {
+      const endpoint = document.getElementById('cfg-endpoint').value.trim();
+      const token = document.getElementById('cfg-token').value.trim();
+      const headers = { 'Content-Type': 'application/json' };
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ query, variables })
+      });
+      return res.json();
+    }
+
+    async function testConnection() {
+      const el = document.getElementById('conn-result');
+      el.innerHTML = '<span style="color:var(--text-muted)">Testing…</span>';
+      try {
+        const data = await saleorFetch('{ shop { name } }');
+        if (data?.data?.shop?.name) {
+          el.innerHTML = `<span class="badge badge-success">✓ Connected — ${data.data.shop.name}</span>`;
+        } else {
+          el.innerHTML = `<span class="badge badge-error">✗ Auth failed — check your token</span>`;
+        }
+      } catch (e) {
+        el.innerHTML = `<span class="badge badge-error">✗ Network error: ${e.message}</span>`;
+      }
+    }
+
+    async function runBulkCreate() {
+      syncFromDOM();
+      const token = document.getElementById('cfg-token').value.trim();
+      const channelId = document.getElementById('cfg-channel').value.trim();
+      const warehouseId = document.getElementById('cfg-warehouse').value.trim();
+      const errorPolicy = document.getElementById('cfg-error-policy').value;
+
+      document.getElementById('log-box').innerHTML = '';
+      document.getElementById('log-box').style.display = 'block';
+      document.getElementById('run-badge').innerHTML = '';
+
+      if (!token) { log('Auth token required — set it in the Configuration tab.', 'err'); return; }
+      if (!products.length) { log('Add at least one product first.', 'err'); return; }
+
+      const invalid = products.filter(p => !p.name || !p.variants.some(v => v.price));
+      if (invalid.length) {
+        log(`${invalid.length} product(s) are missing a name or a variant price. They will be rejected.`, 'warn');
+      }
+
+      const btn = document.getElementById('run-btn');
+      btn.disabled = true;
+      setProgress(10, 'Building mutation input…');
+      log(`Building payload for ${products.length} product(s)…`, 'info');
+
+      const input = products.map(p => {
+        const entry = {
+          productType: p.productType,
+          name: p.name,
+          category: p.category,
+          channelListings: [{
+            channelId,
+            isPublished: true,
+            visibleInListings: true,
+            isAvailableForPurchase: true
+          }],
+          variants: p.variants.filter(v => v.price).map(v => {
+            const autoSku = p.name.slice(0, 5).replace(/\s/g, '-').toUpperCase() + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+            const variant = {
+              name: v.name || p.name,
+              sku: v.sku || autoSku,
+              attributes: [],
+              channelListings: [{ channelId, price: parseFloat(v.price) || 0 }]
+            };
+            if (warehouseId && v.stock !== '') {
+              variant.stocks = [{ warehouse: warehouseId, quantity: parseInt(v.stock) || 0 }];
+            }
+            return variant;
+          })
+        };
+        if (p.description) {
+          entry.description = JSON.stringify({ blocks: [{ type: 'paragraph', data: { text: p.description } }] });
+        }
+        if (p.imageUrl) {
+          entry.media = [{ mediaUrl: p.imageUrl }];
+        }
+        return entry;
+      });
+
+      const MUTATION = `
+    mutation ProductBulkCreate($products: [ProductBulkCreateInput!]!, $errorPolicy: ErrorPolicyEnum) {
+      productBulkCreate(products: $products, errorPolicy: $errorPolicy) {
+        count
+        results {
+          errors { path message code }
+          product { id name slug }
+        }
+      }
+    }
+  `;
+
+      setProgress(30, `Sending ${input.length} product(s) to Saleor…`);
+      log(`Sending to ${document.getElementById('cfg-endpoint').value}…`, 'info');
+
+      try {
+        const json = await saleorFetch(MUTATION, { products: input, errorPolicy });
+
+        setProgress(90, 'Processing response…');
+
+        if (json.errors) {
+          json.errors.forEach(e => log(`GraphQL error: ${e.message}`, 'err'));
+          document.getElementById('run-badge').innerHTML = '<span class="badge badge-error">Failed</span>';
+          btn.disabled = false; return;
+        }
+
+        const result = json.data?.productBulkCreate;
+        log(`Completed. Products created: ${result?.count}`, 'ok');
+
+        let ok = 0, fail = 0;
+        result?.results?.forEach((r, i) => {
+          if (r.product) {
+            ok++;
+            log(`  ✓ [${i + 1}] "${r.product.name}" → ${r.product.id}`, 'ok');
+          } else {
+            fail++;
+            r.errors.forEach(e => log(`  ✗ [${i + 1}] ${e.path || ''}: ${e.message} (code: ${e.code})`, 'err'));
+          }
+        });
+
+        setProgress(100, 'Done.');
+        document.getElementById('run-badge').innerHTML = fail === 0
+          ? `<span class="badge badge-success">✓ All ${ok} created</span>`
+          : `<span class="badge badge-warn">${ok} created, ${fail} failed</span>`;
+
+        if (ok > 0) log(`\nView products at http://localhost:9000/products/`, 'info');
+
+      } catch (e) {
+        log(`Network error: ${e.message}`, 'err');
+        log('Make sure Saleor is running (docker compose up) and the endpoint is correct.', 'warn');
+        document.getElementById('run-badge').innerHTML = '<span class="badge badge-error">Network error</span>';
+      }
+
+      btn.disabled = false;
+    }
+
+    /* ──────────────── Sample data ──────────────── */
+    function loadSampleData() {
+      syncFromDOM();
+      clearAll(true);
+      addProduct({
+        name: 'Samsung Galaxy A54 5G',
+        description: 'Écran Super AMOLED 6.4", double SIM, 5000mAh, Android 13.',
+        category: 'Q2F0ZWdvcnk6NjE=',
+        productType: 'UHJvZHVjdFR5cGU6MzI=',
+        imageUrl: '',
+        variants: [
+          { name: '128GB Noir', sku: 'SAM-A54-BLK-128', price: '159000', stock: '15' },
+          { name: '128GB Blanc', sku: 'SAM-A54-WHT-128', price: '159000', stock: '10' },
+          { name: '256GB Lavande', sku: 'SAM-A54-LAV-256', price: '179000', stock: '8' },
+        ]
+      });
+      addProduct({
+        name: 'Montre Homme Classique Cuir',
+        description: 'Mouvement quartz japonais, bracelet cuir véritable, étanche 3ATM.',
+        category: 'Q2F0ZWdvcnk6NjU=',
+        productType: 'UHJvZHVjdFR5cGU6MjU=',
+        imageUrl: '',
+        variants: [
+          { name: 'Marron / Cadran noir', sku: 'MON-H-CL-BRN', price: '35000', stock: '20' },
+          { name: 'Noir / Cadran argent', sku: 'MON-H-CL-BLK', price: '35000', stock: '18' },
+        ]
+      });
+      addProduct({
+        name: 'Collier Femme Plaqué Or 18K',
+        description: 'Collier délicat plaqué or 18K, longueur 45cm, hypoallergénique.',
+        category: 'Q2F0ZWdvcnk6NzA=',
+        productType: 'UHJvZHVjdFR5cGU6Mjc=',
+        imageUrl: '',
+        variants: [{ name: '45cm Doré', sku: 'BIJ-F-COL-18K-45', price: '12500', stock: '30' }]
+      });
+      addProduct({
+        name: 'TV LED 43" 4K Vitron',
+        description: 'Smart TV Android, Wi-Fi intégré, HDR10, 3x HDMI, DVB-T2.',
+        category: 'Q2F0ZWdvcnk6NjI=',
+        productType: 'UHJvZHVjdFR5cGU6MzU=',
+        imageUrl: '',
+        variants: [{ name: '43 pouces', sku: 'VIT-43-4K-001', price: '220000', stock: '5' }]
+      });
+    }
+
+    function clearAll(silent) {
+      products = [];
+      renderAll();
+      if (!silent) {
+        document.getElementById('log-box').innerHTML = '';
+        document.getElementById('log-box').style.display = 'none';
+        document.getElementById('progress-section').style.display = 'none';
+        document.getElementById('run-badge').innerHTML = '';
+      }
+    }
+
+    /* ──────────────── CSV import ──────────────── */
+    function downloadCSVTemplate() {
+      const headers = 'name,description,category_id,product_type_id,image_url,variant_name,sku,price,stock';
+      const sample = [
+        `Samsung Galaxy A54 5G,Super AMOLED 6.4" 5000mAh,Q2F0ZWdvcnk6NjE=,UHJvZHVjdFR5cGU6MzI=,,128GB Noir,SAM-A54-001,159000,10`,
+        `Samsung Galaxy A54 5G,,Q2F0ZWdvcnk6NjE=,UHJvZHVjdFR5cGU6MzI=,,128GB Blanc,SAM-A54-002,159000,8`,
+        `Montre Homme Cuir,Quartz japonais bracelet cuir,Q2F0ZWdvcnk6NjU=,UHJvZHVjdFR5cGU6MjU=,,Marron,MON-H-001,35000,20`,
+      ].join('\n');
+      const blob = new Blob([headers + '\n' + sample], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'flashshop-products-template.csv'; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function handleCSVFile(input) {
+      const file = input.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => parseCSV(e.target.result);
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    function parseCSV(text) {
+      const lines = text.trim().split('\n').map(l => l.split(',').map(c => c.trim().replace(/^"|"$/g, '')));
+      const header = lines[0];
+      const rows = lines.slice(1);
+      const col = k => header.indexOf(k);
+
+      const grouped = {};
+      rows.forEach(r => {
+        const name = r[col('name')]; if (!name) return;
+        if (!grouped[name]) grouped[name] = { name, description: r[col('description')] || '', category: r[col('category_id')] || CATEGORIES[0].id, productType: r[col('product_type_id')] || PRODUCT_TYPES[0].id, imageUrl: r[col('image_url')] || '', variants: [] };
+        grouped[name].variants.push({ name: r[col('variant_name')] || '', sku: r[col('sku')] || '', price: r[col('price')] || '', stock: r[col('stock')] || '0' });
+      });
+
+      clearAll(true);
+      Object.values(grouped).forEach(p => addProduct(p));
+
+      const preview = document.getElementById('csv-preview');
+      preview.innerHTML = `<div class="badge badge-success">✓ ${Object.keys(grouped).length} product(s) and ${rows.length} variant(s) loaded into the form editor.</div>
+  <div style="margin-top:8px"><button class="btn btn-primary" onclick="switchTab('form')">Go to form editor →</button></div>`;
+    }
+
+    function onDragOver(e) { e.preventDefault(); document.getElementById('drop-zone').classList.add('drag-over'); }
+    function onDragLeave(e) { document.getElementById('drop-zone').classList.remove('drag-over'); }
+    function onDrop(e) {
+      e.preventDefault();
+      document.getElementById('drop-zone').classList.remove('drag-over');
+      const file = e.dataTransfer.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => parseCSV(ev.target.result);
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    /* ──────────────── Reference table ──────────────── */
+    function buildRefTables() {
+      document.getElementById('cat-ref-body').innerHTML = CATEGORIES.map(c =>
+        `<tr><td>${c.name}</td><td style="color:var(--text-muted)">${c.parent || '—'}</td><td class="mono">${c.id}</td></tr>`
+      ).join('');
+      document.getElementById('pt-ref-body').innerHTML = PRODUCT_TYPES.map(p =>
+        `<tr><td>${p.name}</td><td class="mono">${p.id}</td></tr>`
+      ).join('');
+    }
+
+    /* ──────────────── Tabs ──────────────── */
+    function switchTab(name) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      document.querySelectorAll('.tab-btn').forEach(b => { if (b.textContent.trim().toLowerCase().replace(' ', '_') === name || b.getAttribute('onclick') === `switchTab('${name}')`) b.classList.add('active'); });
+      document.querySelectorAll('.sidebar-item').forEach(s => { s.classList.remove('active'); });
+    }
+
+    /* ──────────────── Init ──────────────── */
+    buildRefTables();
+    addProduct();
+  </script>
+</body>
+
+</html>
